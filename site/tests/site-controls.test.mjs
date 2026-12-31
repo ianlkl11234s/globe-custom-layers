@@ -76,7 +76,7 @@ test("site publishes a globe favicon and social sharing preview", async () => {
   const build = await read("scripts/build.mjs");
   assert.match(html, /rel="icon"[^>]+assets\/favicon-32\.png/);
   assert.match(html, /rel="apple-touch-icon"[^>]+assets\/apple-touch-icon\.png/);
-  assert.match(html, /property="og:image" content="https:\/\/globe-custom-layers\.zeabur\.app\/assets\/social-preview\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/mini-globe-layers-demo\.itsmigu\.com\/assets\/social-preview\.png"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
