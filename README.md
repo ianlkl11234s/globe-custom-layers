@@ -1,49 +1,58 @@
 # Globe Custom Layers
 
-**A Mapbox-first cookbook for developers and AI agents building custom globe effects, from glowing points to thousands of animated tracks.**
+**Draw your own effects on a 3D globe: glowing points, flight arcs, satellite rings and thousands of moving tracks.**
 
-**[Try the published demo](https://globe-custom-layers.zeabur.app/)** — the current eight-scene atlas is deployed from `main`. Choose an element, adjust it, then open its recipe, source, or Agent prompt. Bring your own public Mapbox token, or explore the MapLibre preview without one.
+These are working examples for Mapbox and MapLibre that you can read, copy and change. Each one runs on its own.
 
-![Current English atlas showing the native global-airport point layer](site/screenshots/atlas-en-light.png)
+### [▶ Try the demo](https://mini-globe-layers-demo.itsmigu.com/)
 
-<sup>Current website entry point: eight globe elements, English by default, with a token-free MapLibre preview and complete Mapbox counterparts. This screenshot shows 1,174 OurAirports locations in the native point scene; colors are presentational, not traffic or category data. The historical Mapbox shader evidence remains with [`examples/01-points-on-globe`](examples/01-points-on-globe/).</sup>
+You don't need a Mapbox token to look around.
 
-> Throughout these pages, *globe-hugging* means geometry that sits on the sphere's surface rather than floating beside it on a flat plane. The standalone examples target Mapbox. The site also has native MapLibre point/line/fill scenes and a 🔬 locally reproduced MapLibre 5.24 preview for custom scenes 01/02/05/09/10; its direct ECEF/mainMatrix path and terrain/depth behaviour remain unverified.
+**English** · [繁體中文](README.zh-TW.md) · [All examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Report a problem](https://github.com/ianlkl11234s/globe-custom-layers/issues)
 
-This is a cookbook, not a library. There is nothing to `npm install`. Every recipe is a page of docs plus a standalone runnable example you can read end to end in one sitting, copy, and adapt.
+[![The demo site, showing airports as points on a globe](site/screenshots/atlas-en-light.png)](https://mini-globe-layers-demo.itsmigu.com/)
 
----
+## The problem it solves
 
-## Why this exists
+You add a Three.js layer to a web map. It looks right, until you zoom out and the map becomes a globe. Then your points and lines stay on a flat plane beside the planet, or disappear.
 
-If you put a Three.js custom layer on a web map and then zoom out until the map becomes a globe, your layer does not come with it. Your lines and points stay on a flat plane floating next to the planet, or vanish entirely. Both of those are the same bug wearing different clothes, and neither is covered by the official documentation.
+- **Mapbox GL JS** says that its globe [does not yet support custom layers](https://docs.mapbox.com/mapbox-gl-js/guides/globe/). It can still be done, with values that Mapbox passes but does not document.
+- **MapLibre GL JS** [supports this officially](https://maplibre.org/maplibre-gl-js/docs/examples/add-a-simple-custom-layer-on-a-globe/), but in a different way.
 
-Two facts define the gap this repo fills:
+This repository shows how to do both, and what goes wrong along the way. Most examples use Mapbox. The demo site also has MapLibre versions.
 
-1. **Mapbox GL JS says this is not supported.** Their [globe guide](https://docs.mapbox.com/mapbox-gl-js/guides/globe/) states plainly: *"Globe does not yet support `CustomLayerInterface`."* It is nonetheless achievable — the render callback passes more arguments than the public typings advertise, and with them you can project your own geometry onto the globe. [Recipe 1.1](docs/01-hugging-the-globe/mapbox.md) is how.
+## What you can build
 
-2. **MapLibre GL JS supports custom globe layers officially.** Its [simple custom-layer example](https://maplibre.org/maplibre-gl-js/docs/examples/add-a-simple-custom-layer-on-a-globe/) explains projection transitions, horizon clipping, and subdivision; its [Three.js example](https://maplibre.org/maplibre-gl-js/docs/examples/add-a-3d-model-to-globe-using-threejs/) demonstrates a static model. This repo's site has a 🔬 locally browser-reproduced prelude-based adapter for 01/02/05 plus focused 09/10 adapters; the direct ECEF/mainMatrix hypothesis remains unverified.
-
-This cookbook records the additional work from production projects: Mapbox's undocumented globe render arguments, batched animation, picking, and the failures that standalone examples can reproduce. Performance measurements describe their stated scene and environment, not a general frame-rate guarantee.
-
-## Explore a globe element
-
-The [demo website](site/README.md) is organized by what a globe application can show: point, line, area, glow, arc, trajectory, orbit, and vertical-boundary-wall components. Data supplies context; the reusable rendering component is the subject. In particular, Taiwan ADIZ is only the schematic fixture used to demonstrate the generic wall component. Each scene links to a token-free MapLibre preview, a complete Mapbox example, its recipe, source, and a generated Agent prompt with an explicit input and verification contract. The MapLibre implementations are not pixel-identical to Mapbox. See the [implementation plan](docs/demo-implementation-plan.md) for current acceptance and publication status.
-
-| Element | Demo context | Implementation |
+| Element | Demo | How it is drawn |
 |---|---|---|
-| Point layer | 1,174 global airports | Native `circle` |
-| Line layer | 281 North Atlantic submarine-cable segments | Native `line` |
-| Area layer | 50 European map units by 2023 GDP | Native `fill` |
-| Glow field | Airport fixture | Three.js custom layer |
-| Great-circle arcs | Synthetic routes | Three.js custom layer |
-| Mass tracks | Synthetic moving data | Batched Three.js custom layer |
-| Satellite orbital rings | Three schematic orbit definitions | Three.js custom layer |
-| Vertical boundary walls | Taiwan ADIZ schematic fixture | Three.js custom layer |
+| Points | 1,174 airports around the world | Built-in map layer |
+| Lines | Submarine cables in the North Atlantic | Built-in map layer |
+| Areas | Europe, colored by 2023 GDP | Built-in map layer |
+| Glow | Airports as sparks of light | Three.js |
+| Arcs | Made-up routes | Three.js |
+| Moving tracks | Thousands of made-up tracks at once | Three.js |
+| Satellite rings | Three simplified orbits | Three.js |
+| Walls | Taiwan's air defense zone, simplified | Three.js |
 
-## Use with an agent
+**Check the built-in layers first.** They are simpler and handle clicks for you. The [decision tree](docs/00-start-here/decision-tree.md) helps you choose.
 
-Give your agent access to this repository and a concrete task. Start with:
+## Run an example
+
+You need [Node.js](https://nodejs.org) 22 or later and your own public [Mapbox token](https://account.mapbox.com/access-tokens/).
+
+```bash
+git clone --depth 1 https://github.com/ianlkl11234s/globe-custom-layers.git
+cd globe-custom-layers/examples/01-points-on-globe
+npm ci
+cp .env.example .env      # add your Mapbox token
+npm run dev
+```
+
+There is no package to install. Copy the example folder into your project, keep its `LICENSE` file, and change what you need. The [examples list](examples/README.md) explains what each one teaches.
+
+## Use it with an AI agent
+
+Give your agent access to this repository, then start with a prompt like this:
 
 ```text
 Read AGENTS.md and docs/agent-guide.md, then use examples/manifest.json
@@ -60,15 +69,11 @@ In the browser check globe/transition/Mercator, backside visibility, and
 the requested interactions. Report anything you could not verify.
 ```
 
-The website's scene prompts provide more specific starting points. Generating code and passing the inherited math tests does not by itself verify new interactions.
-
-## What this is not
-
-- Not a library, not a framework, not an abstraction layer. If you want one of those, [threebox](https://github.com/jscastro76/threebox) wraps Mapbox × Three.js nicely (though it predates globe projection), and [deck.gl](https://deck.gl/) will aggregate large datasets on the GPU for you (its `GlobeView` is still marked experimental).
-- Not a general Three.js tutorial. Start with [three.js fundamentals](https://threejs.org/manual/) or [WebGL fundamentals](https://webglfundamentals.org/) if shaders and buffers are new.
-- Not a substitute for reading your map library's source. Several recipes here exist *because* someone read it.
+The demo site has a ready-made prompt for each element. Always test the result in a real browser: passing tests does not prove that a new interaction works.
 
 ## Recipes
+
+Each recipe explains one problem in depth.
 
 ### 1. Hugging the globe
 
@@ -80,7 +85,13 @@ Getting your own geometry to sit on the sphere instead of floating beside it.
 | [1.2 MapLibre GL JS](docs/01-hugging-the-globe/maplibre.md) | `mainMatrix`, `clippingPlane`, `projectionTransition`, and the shader prelude |
 | [1.3 Porting between the two](docs/01-hugging-the-globe/porting.md) | A field-tested difference table. Read this before you port anything — the transition coefficient runs in **opposite directions** in the two libraries |
 
-### 2. Scaling up
+### 2. Effects
+
+| | |
+|---|---|
+| [2.1 Spark points](docs/02-effects/spark-points.md) | The glow shader behind the airport sparks |
+
+### 3. Scaling up
 
 From one object to tens of thousands, without dropping frames.
 
@@ -91,7 +102,7 @@ From one object to tens of thousands, without dropping frames.
 | [3.3 Vector field particles](docs/03-scaling-up/vector-field-particles.md) | Ocean currents and wind, advected on the CPU and drawn as instanced fat lines |
 | [3.4 Finding the actual bottleneck](docs/03-scaling-up/debugging-performance.md) | A case study in being wrong three times before measuring |
 
-### 3. Discipline
+### 4. Discipline
 
 The rules that stop working code from breaking a week later.
 
@@ -101,21 +112,6 @@ The rules that stop working code from breaking a week later.
 | [4.2 Depth and blending](docs/04-discipline/depth-and-blending.md) | Additive blending, render order, and the depth buffer the basemap already owns |
 | [4.3 Sharing a WebGL context](docs/04-discipline/shared-gl-context.md) | State save/restore, disposal, and why two renderers on one context go black |
 | [4.4 GLSL gotchas](docs/04-discipline/glsl-gotchas.md) | Silent failures that cost hours |
-
-## Examples
-
-Each example is an independent Vite app with no shared build and no cross-imports. Copy the folder out of this repo and it still runs.
-
-```bash
-cd examples/<name>
-npm install
-cp .env.example .env      # add your own map token
-npm run dev
-```
-
-See [examples/README.md](examples/README.md) for the index.
-
-Example dependencies are pinned to Mapbox **3.30.0** and Three.js **0.172.0**. Earlier production investigations used Mapbox 3.18.1 and MapLibre 5.24.0; those versions remain attached to their historical recipe evidence. See the [implementation plan](docs/demo-implementation-plan.md) for the new baseline's validation record.
 
 ## Related projects
 
@@ -137,6 +133,10 @@ Check the linked project's current compatibility notes before choosing an engine
 - **Everything in this repo is MIT** (see [LICENSE](LICENSE)).
 - **Sample data keeps its own licence.** Airport positions from [OurAirports](https://ourairports.com/data/) and Natural Earth boundaries are public domain; the cable extract is © OpenStreetMap contributors under ODbL 1.0; World Bank GDP is CC BY 4.0. Trajectories are synthesised at runtime. See [bundled data sources](docs/data-sources.md).
 
+## Tested versions
+
+Example dependencies are pinned to Mapbox **3.30.0** and Three.js **0.172.0**. Earlier production investigations used Mapbox 3.18.1 and MapLibre 5.24.0; those versions remain attached to their historical recipe evidence. See the [implementation plan](docs/demo-implementation-plan.md) for the new baseline's validation record.
+
 ## Verification status
 
 Recipes are marked with how thoroughly each has been confirmed, because "it worked in my app" and "it works" are different claims.
@@ -155,3 +155,7 @@ Nothing here is marked higher than it has earned. If you hit something that cont
 These recipes were extracted from two production visualisation projects: a global flight-trajectory explorer rendering tens of thousands of arcs on a globe, and a multi-modal live map of Taiwan running several dozen data layers. Each page's **Source** section names the files it came from.
 
 The bugs were expensive the first time. They should be cheap for you.
+
+---
+
+A personal project by Migu, based on work for [Flight Arc](https://github.com/ianlkl11234s/flight-arc-graph) and [Mini Taiwan Pulse](https://github.com/ianlkl11234s/mini-taiwan-pulse). Say hello on [Threads](https://www.threads.com/@ianlkl1314).
